@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zung Self-Rating Anxiety Scale (SAS)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --bg-elevated: #141820;
+      --border: #252b38;
+      --text: #e8ecf4;
+      --text-muted: #8b95a8;
+      --accent: #6ee7b7;
+      --accent-dim: rgba(110, 231, 183, 0.15);
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 14px;
+      --font: "Noto Sans", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(110, 231, 183, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(99, 102, 241, 0.08), transparent);
+    }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.5rem;
+    }
+
+    .tagline {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    .panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-family: var(--font);
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 0.85rem 1.5rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #042f24;
+      width: 100%;
+      margin-top: 0.5rem;
+      box-shadow: 0 4px 24px rgba(110, 231, 183, 0.25);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 32px rgba(110, 231, 183, 0.35);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      width: 100%;
+      margin-top: 0.75rem;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .progress-count {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #34d399);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .hint {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0 0 1.25rem;
+      padding: 0.75rem 1rem;
+      background: var(--accent-dim);
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .q-block {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .q-num {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .q-text {
+      font-weight: 500;
+      margin: 0 0 0.85rem;
+      font-size: 1rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .opt:hover {
+      border-color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .opt input {
+      accent-color: var(--accent);
+      width: 1rem;
+      height: 1rem;
+    }
+
+    .opt:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .opt span {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .actions {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .quiz-nav {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .quiz-nav.is-last,
+    .quiz-nav.is-row {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    .quiz-nav.is-last .btn-prev {
+      flex: 1 1 120px;
+      margin-top: 0;
+    }
+
+    .quiz-nav.is-last #btn-submit {
+      flex: 2 1 200px;
+      margin-top: 0;
+    }
+
+    .quiz-nav.is-row .btn-next {
+      flex: 1 1 140px;
+      margin-top: 0;
+    }
+
+    .quiz-nav.is-row .btn-prev {
+      flex: 1 1 120px;
+      margin-top: 0;
+    }
+
+    .quiz-nav .btn-prev {
+      margin-top: 0;
+    }
+
+    .quiz-nav #btn-submit,
+    .quiz-nav .btn-next {
+      margin-top: 0;
+    }
+
+    .quiz-nav:not(.is-row):not(.is-last) .btn-primary {
+      width: 100%;
+    }
+
+    .quiz-nav.is-row .btn-primary,
+    .quiz-nav.is-last .btn-primary {
+      width: auto;
+    }
+
+    .quiz-nav [hidden] {
+      display: none !important;
+    }
+
+    .result-hero {
+      text-align: center;
+      padding: 1rem 0 1.25rem;
+    }
+
+    .result-hero .emoji {
+      font-size: 2.5rem;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0 0 0.35rem;
+    }
+
+    .result-score {
+      font-family: var(--mono);
+      font-size: 2rem;
+      color: var(--accent);
+      margin: 0.5rem 0;
+    }
+
+    .result-label {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 1.25rem 0 0.5rem;
+      font-weight: 600;
+    }
+
+    .section-body {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    footer.note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2rem;
+      line-height: 1.6;
+    }
+
+    .level-mild { color: var(--warn); }
+    .level-mod { color: #fb923c; }
+    .level-sev { color: var(--danger); }
+    .level-none { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Zung Anxiety Scale · SAS</h1>
+      <p class="tagline">Self-Rating Anxiety Scale · 20 items · about 3 minutes</p>
+    </header>
+
+    <!-- Home -->
+    <section id="screen-home" class="screen active panel">
+      <p style="margin: 0 0 1rem; font-size: 1.05rem;">
+        This is a <strong>self-report screening</strong> questionnaire—not a personality quiz. Answer based on how you have felt during the <strong>past week</strong>.
+      </p>
+      <p class="hint" style="margin-bottom: 1rem;">
+        You need to finish all 20 items before you can see your results. Take your time and complete the full set.
+      </p>
+      <button type="button" class="btn btn-primary" id="btn-start">Start assessment</button>
+      <p class="note" style="margin: 1rem 0 0; font-size: 0.85rem; color: var(--text-muted);">
+        Items follow the commonly used English wording of Zung’s SAS. If your paper form differs slightly, follow your clinician’s instructions.
+      </p>
+    </section>
+
+    <!-- Quiz -->
+    <section id="screen-quiz" class="screen panel">
+      <div class="progress-row">
+        <span>Question <span id="progress-current">1</span> of 20</span>
+        <span class="progress-count">Answered <span id="answered">0</span> / 20</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width: 0%"></div></div>
+      <p class="hint">Base your answers on the <strong>past week</strong>. After you choose an option, you’ll move to the next item automatically. From question 2 onward you can use <strong>Previous</strong> to go back. If you go back and don’t change your answer, use <strong>Next</strong> to continue. On item 20, tap <strong>Submit &amp; view results</strong>.</p>
+      <form id="form-sas"></form>
+      <div class="quiz-nav" id="quiz-nav">
+        <button type="button" class="btn btn-ghost btn-prev" id="btn-prev" hidden>Previous</button>
+        <button type="button" class="btn btn-primary btn-next" id="btn-next" hidden>Next</button>
+        <button type="button" class="btn btn-primary" id="btn-submit" hidden disabled>Submit &amp; view results</button>
+      </div>
+      <button type="button" class="btn btn-ghost" id="btn-back-home">Back to home</button>
+    </section>
+
+    <!-- Results -->
+    <section id="screen-result" class="screen panel">
+      <div class="result-hero">
+        <div class="emoji" id="result-emoji">📋</div>
+        <p class="result-title" id="result-title">Your results</p>
+        <p class="result-score"><span id="result-standard">—</span> <span style="font-size: 1rem; color: var(--text-muted);">index score</span></p>
+        <p class="result-label" id="result-level">—</p>
+      </div>
+      <h3 class="section-title">Raw score &amp; scoring</h3>
+      <p class="section-body" id="result-raw"></p>
+      <h3 class="section-title">What this suggests</h3>
+      <p class="section-body" id="result-desc"></p>
+      <h3 class="section-title">Important</h3>
+      <p class="section-body">
+        This is for self-understanding and screening only. It does <strong>not</strong> replace a professional psychiatric or psychological evaluation or diagnosis. If you are struggling or symptoms affect daily life, please contact qualified healthcare or mental health services.
+      </p>
+      <div class="actions" style="margin-top: 1.5rem;">
+        <button type="button" class="btn btn-primary" id="btn-retry">Take again</button>
+        <button type="button" class="btn btn-ghost" id="btn-result-home">Back to home</button>
+      </div>
+    </section>
+
+    <footer class="note">
+      The Self-Rating Anxiety Scale (SAS) was developed by William W. K. Zung, MD.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var REVERSE = { 5: true, 9: true, 13: true, 17: true, 19: true };
+
+      var QUESTIONS = [
+        "I feel more nervous and anxious than usual.",
+        "I feel afraid for no reason at all.",
+        "I get upset easily or feel panicky.",
+        "I feel like I'm falling apart and going to pieces.",
+        "I feel that everything is all right and nothing bad will happen.",
+        "My arms and legs shake and tremble.",
+        "I am bothered by headaches, neck and back pains.",
+        "I feel weak and get tired easily.",
+        "I feel calm and can sit still easily.",
+        "I can feel my heart beating fast.",
+        "I am bothered by dizzy spells.",
+        "I have fainting spells or feel like I am going to faint.",
+        "I can breathe in and out easily.",
+        "I get numbness and tingling in my fingers and toes.",
+        "I am bothered by stomach aches or indigestion.",
+        "I have to empty my bladder often.",
+        "My hands are usually dry and warm.",
+        "My face gets hot and blushes.",
+        "I fall asleep easily and get a good night's rest.",
+        "I have nightmares."
+      ];
+
+      var OPTIONS = [
+        { v: 1, t: "A little of the time" },
+        { v: 2, t: "Some of the time" },
+        { v: 3, t: "A good part of the time" },
+        { v: 4, t: "Most of the time" }
+      ];
+
+      var form = document.getElementById("form-sas");
+      var answeredEl = document.getElementById("answered");
+      var progressCurrent = document.getElementById("progress-current");
+      var progressFill = document.getElementById("progress-fill");
+      var btnSubmit = document.getElementById("btn-submit");
+      var btnPrev = document.getElementById("btn-prev");
+      var btnNext = document.getElementById("btn-next");
+      var quizNav = document.getElementById("quiz-nav");
+
+      var answers = {};
+      var currentQ = 1;
+      var formListenerAttached = false;
+
+      function showScreen(id) {
+        document.querySelectorAll(".screen").forEach(function (el) {
+          el.classList.remove("active");
+        });
+        document.getElementById(id).classList.add("active");
+        window.scrollTo(0, 0);
+      }
+
+      function itemScore(qIndex1, raw) {
+        if (REVERSE[qIndex1]) return 5 - raw;
+        return raw;
+      }
+
+      function countAnswered() {
+        var c = 0;
+        for (var k in answers) {
+          if (Object.prototype.hasOwnProperty.call(answers, k)) c++;
+        }
+        return c;
+      }
+
+      function renderStep() {
+        var n = currentQ;
+        var idx = n - 1;
+        var html =
+          '<div class="q-block" data-q="' +
+          n +
+          '"><div class="q-num">Item ' +
+          n +
+          " of 20</div><p class=\"q-text\">" +
+          QUESTIONS[idx] +
+          '</p><div class="options">';
+        for (var j = 0; j < OPTIONS.length; j++) {
+          var o = OPTIONS[j];
+          var id = "q" + n + "_" + o.v;
+          var checked = answers[n] === o.v ? " checked" : "";
+          html +=
+            '<label class="opt"><input type="radio" name="q' +
+            n +
+            '" value="' +
+            o.v +
+            '" id="' +
+            id +
+            '"' +
+            checked +
+            " /><span>" +
+            o.t +
+            "</span></label>";
+        }
+        html += "</div></div>";
+        form.innerHTML = html;
+
+        progressCurrent.textContent = String(n);
+        var ac = countAnswered();
+        answeredEl.textContent = String(ac);
+        progressFill.style.width = ac / 20 * 100 + "%";
+
+        var showNext = n < 20 && answers[n] !== undefined;
+        btnPrev.hidden = n < 2;
+        btnNext.hidden = !showNext;
+        btnSubmit.hidden = n !== 20;
+        btnSubmit.disabled = n !== 20 || answers[20] === undefined;
+
+        quizNav.classList.toggle("is-last", n === 20);
+        quizNav.classList.toggle("is-row", n < 20 && n >= 2 && showNext);
+      }
+
+      function attachFormListener() {
+        if (formListenerAttached) return;
+        formListenerAttached = true;
+        form.addEventListener("change", function (e) {
+          var t = e.target;
+          if (t.type !== "radio" || !t.name || t.name !== "q" + currentQ) return;
+          var val = parseInt(t.value, 10);
+          answers[currentQ] = val;
+          answeredEl.textContent = String(countAnswered());
+          progressFill.style.width = countAnswered() / 20 * 100 + "%";
+          if (currentQ < 20) {
+            currentQ++;
+            renderStep();
+          } else {
+            btnSubmit.disabled = false;
+            quizNav.classList.add("is-last");
+            btnNext.hidden = true;
+            quizNav.classList.remove("is-row");
+          }
+        });
+      }
+
+      function initQuiz() {
+        answers = {};
+        currentQ = 1;
+        attachFormListener();
+        renderStep();
+      }
+
+      function interpret(standard) {
+        if (standard < 50) {
+          return {
+            title: "Within non-clinical range",
+            levelClass: "level-none",
+            emoji: "🌿",
+            desc:
+              "An index score **below 50** is often used as a cutoff suggesting **no significant anxiety** on this scale. That does not mean you never feel anxious—if life has been stressful, still pay attention to sleep, rest, and self-care."
+          };
+        }
+        if (standard < 60) {
+          return {
+            title: "Mild anxiety range",
+            levelClass: "level-mild",
+            emoji: "🌤️",
+            desc:
+              "A score in the **50–59** range suggests **mild** anxiety symptoms. Consider routines, exercise, and relaxation; if symptoms persist or worsen, talking to a professional may help."
+          };
+        }
+        if (standard < 70) {
+          return {
+            title: "Moderate anxiety range",
+            levelClass: "level-mod",
+            emoji: "⛅",
+            desc:
+              "A score in the **60–69** range suggests **moderate** anxiety that deserves attention. Consider scheduling an appointment with a mental health or medical provider for a fuller assessment."
+          };
+        }
+        return {
+          title: "Severe anxiety range",
+          levelClass: "level-sev",
+          emoji: "🆘",
+          desc:
+            "A score of **70 or above** suggests **severe** anxiety on this scale. Please take this seriously and seek help from a **qualified clinician** or crisis services rather than coping alone."
+        };
+      }
+
+      function submitQuiz() {
+        var raw = 0;
+        for (var i = 1; i <= 20; i++) {
+          if (answers[i] === undefined) return;
+          raw += itemScore(i, answers[i]);
+        }
+        var standard = Math.round(raw * 1.25 * 10) / 10;
+        var info = interpret(standard);
+
+        document.getElementById("result-standard").textContent = String(standard);
+        document.getElementById("result-level").textContent = info.title;
+        document.getElementById("result-level").className = "result-label " + info.levelClass;
+        document.getElementById("result-emoji").textContent = info.emoji;
+        document.getElementById("result-title").textContent = "Here’s your snapshot.";
+        document.getElementById("result-raw").innerHTML =
+          "Your <strong>raw score</strong> (20 items, reverse-keyed items scored) is <strong>" +
+          raw +
+          "</strong>. <strong>Index score</strong> = raw score × 1.25. Common cutoffs: &lt;50 minimal; 50–59 mild; 60–69 moderate; ≥70 severe (for reference only)."
+        document.getElementById("result-desc").innerHTML = info.desc.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+
+        showScreen("screen-result");
+      }
+
+      document.getElementById("btn-start").addEventListener("click", function () {
+        initQuiz();
+        showScreen("screen-quiz");
+      });
+
+      document.getElementById("btn-back-home").addEventListener("click", function () {
+        showScreen("screen-home");
+      });
+
+      btnPrev.addEventListener("click", function () {
+        if (currentQ > 1) {
+          currentQ--;
+          renderStep();
+        }
+      });
+
+      btnNext.addEventListener("click", function () {
+        if (currentQ < 20 && answers[currentQ] !== undefined) {
+          currentQ++;
+          renderStep();
+        }
+      });
+
+      document.getElementById("btn-submit").addEventListener("click", function () {
+        submitQuiz();
+      });
+
+      document.getElementById("btn-retry").addEventListener("click", function () {
+        initQuiz();
+        showScreen("screen-quiz");
+      });
+
+      document.getElementById("btn-result-home").addEventListener("click", function () {
+        showScreen("screen-home");
+      });
+    })();
+  </script>
+</body>
+</html>
